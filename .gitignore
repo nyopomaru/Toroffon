@@ -1,0 +1,21 @@
+# GitHubに上げないファイルの一覧（ここに書いたものは、パソコンには残ったまま対象から外れる）
+
+# 秘密のキーが入っている（絶対に上げない）
+.mcp.json
+.env
+
+# お客さんの名前が写っている元の写真（ファイル名を「_private-」で始めると、必ず外れる）
+_private-*
+
+# 作業用のExcel（サイトの表示には不要）
+*.xlsx
+~$*
+
+# サイトで使っていない画像
+images/logo-sub.png
+images/toroffon-logo-sub.png
+
+# Windowsなどが自動で作るファイル
+desktop.ini
+Thumbs.db
+.DS_Store

@@ -1,0 +1,2351 @@
+@charset "UTF-8";
+
+/* ==========================================================================
+   Variables
+   ========================================================================== */
+:root {
+  /* color */
+  --color-bg: #ffffff;
+  --color-text: #333333;
+  --color-text-sub: #767676;
+  --color-border: #e5e5e5;
+  --color-hero-overlay: rgb(255 255 255 / 0.7);
+  --color-header-bg: rgb(255 255 255 / 0.8);
+  --color-on-image: #ffffff;
+  --color-instagram-ring: #b29a80;
+  --color-name-line: #f0eae5;
+
+  /* font */
+  --font-base: "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+
+  /* layout */
+  --content-width: 1080px;
+  --padding-inline: 20px;
+  --section-space: 80px;
+  --header-height: 64px;
+
+  /* motion：穏やかに立ち上がり、ゆっくり静止するイージング（easeOutCubic） */
+  --ease-soft: cubic-bezier(0.33, 1, 0.68, 1);
+
+  /* layer */
+  --z-header: 100;
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* 固定ヘッダーにページ内リンク先が隠れないようにする */
+  scroll-padding-top: var(--header-height);
+}
+
+html.is-scroll-locked {
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-base);
+  /* sp/body */
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.9;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Components
+   ========================================================================== */
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 60px;
+  padding: 12px 16px;
+  border: 1px solid var(--color-text);
+  border-radius: 8px;
+  font-size: 16px;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  text-align: center;
+  transition: background-color 0.3s, color 0.3s;
+}
+
+@media (hover: hover) {
+  .button:hover {
+    background-color: var(--color-text);
+    color: var(--color-bg);
+  }
+}
+
+/*
+  お菓子のアイコン（シフォン・デコレーション・クッキーの3種類）
+  ページのタイトルと、そのページへのボタンで同じ絵を使う。大きさは使う場所ごとに変える
+*/
+.icon-sweets {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ==========================================================================
+   Utilities
+   ========================================================================== */
+/* SPでだけ改行する（PCでは1行につなげる） */
+@media (min-width: 768px) {
+  .sp-only {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Header
+   ========================================================================== */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+}
+
+/*
+  すりガラス風の背景：背後のコンテンツをぼかして透かし、境目をやわらげる
+  ※ backdrop-filterをheader本体に付けると、中のposition:fixed（SPメニュー）が
+    header内に閉じ込められてしまうため、疑似要素に付けている
+*/
+.header::before {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-header-bg);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  content: "";
+}
+
+/* すりガラス非対応のブラウザでは、文字が読みにくくならないよう白を濃くする */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .header::before {
+    background-color: rgb(255 255 255 / 0.95);
+  }
+}
+
+/*
+  ページ最上部ではすりガラスを消し、Heroの写真とヘッダーを一体に見せる。
+  スクロール量に合わせて少しずつ濃くする（0 = 透明 〜 1 = すりガラス）。
+  --header-bg-progress は js/main.js が更新する。JS無効時は常にすりガラス。
+*/
+.js .header::before {
+  opacity: var(--header-bg-progress, 0);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  max-width: calc(var(--content-width) + var(--padding-inline) * 2);
+  height: var(--header-height);
+  margin-inline: auto;
+  padding-inline: var(--padding-inline);
+}
+
+/* ナビ（オーバーレイ）より手前に表示する */
+.header-logo,
+.header-instagram,
+.menu-button {
+  position: relative;
+  z-index: 2;
+}
+
+.header-logo {
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+}
+
+.header-logo a {
+  display: block;
+  padding-block: 8px;
+}
+
+.header-instagram {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-left: auto;
+}
+
+.icon-instagram {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.icon-instagram-dot {
+  fill: currentColor;
+  stroke: none;
+}
+
+@media (hover: hover) {
+  .header-logo a,
+  .header-instagram {
+    transition: opacity 0.3s;
+  }
+
+  .header-logo a:hover,
+  .header-instagram:hover {
+    opacity: 0.6;
+  }
+}
+
+/* ハンバーガーボタン：DOM上はナビの直前に置き、表示上は右端に並べる */
+.menu-button {
+  order: 1;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+}
+
+.menu-button-line,
+.menu-button-line::before,
+.menu-button-line::after {
+  display: block;
+  width: 20px;
+  height: 1.5px;
+  background-color: currentColor;
+}
+
+.menu-button-line {
+  position: relative;
+}
+
+.menu-button-line::before,
+.menu-button-line::after {
+  position: absolute;
+  left: 0;
+  content: "";
+}
+
+.menu-button-line::before {
+  top: -6px;
+}
+
+.menu-button-line::after {
+  top: 6px;
+}
+
+/* 開いた状態：×アイコン */
+.menu-button[aria-expanded="true"] .menu-button-line {
+  background-color: transparent;
+}
+
+.menu-button[aria-expanded="true"] .menu-button-line::before {
+  top: 0;
+  transform: rotate(45deg);
+}
+
+.menu-button[aria-expanded="true"] .menu-button-line::after {
+  top: 0;
+  transform: rotate(-45deg);
+}
+
+/* ハンバーガー⇔×の切り替えアニメーション（動きを減らす設定をしていない人のみ） */
+@media (prefers-reduced-motion: no-preference) {
+  .menu-button-line {
+    transition: background-color 0.2s;
+  }
+
+  .menu-button-line::before,
+  .menu-button-line::after {
+    transition:
+      top 0.3s var(--ease-soft),
+      transform 0.3s var(--ease-soft);
+  }
+}
+
+/* ==========================================================================
+   Global nav (SP: 全画面メニュー)
+   ========================================================================== */
+.global-nav {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  padding: calc(var(--header-height) + 32px) var(--padding-inline) 40px;
+  background-color: var(--color-bg);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/*
+  閉じた状態
+  - display:noneはアニメーションできないため、opacity + visibilityで隠す
+  - visibility:hiddenにより、閉じている間はフォーカス・読み上げの対象外になる
+  - JS有効時のみ閉じた状態にする（JS無効時もメニューを利用できるように）
+*/
+.js .global-nav:not(.is-open) {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.js .global-nav:not(.is-open) .global-nav-list,
+.js .global-nav:not(.is-open) .global-nav-button {
+  transform: translateY(8px);
+}
+
+/*
+  開閉アニメーション：背景がふわっと現れ、項目がわずかに浮き上がる
+  OSの「視差効果を減らす」設定をしていない人にだけ付ける
+  （設定している人には、アニメーションなしで即座に切り替わる）
+*/
+@media (prefers-reduced-motion: no-preference) {
+  .js .global-nav {
+    transition:
+      opacity 0.6s var(--ease-soft),
+      visibility 0.6s;
+  }
+
+  .js .global-nav-list,
+  .js .global-nav-button {
+    transition: transform 0.7s var(--ease-soft);
+  }
+
+  /* 閉じるときは少し速く */
+  .js .global-nav:not(.is-open),
+  .js .global-nav:not(.is-open) .global-nav-list,
+  .js .global-nav:not(.is-open) .global-nav-button {
+    transition-duration: 0.3s;
+  }
+}
+
+.global-nav-item + .global-nav-item {
+  border-top: 1px solid var(--color-border);
+}
+
+.global-nav-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding-block: 24px;
+  text-align: center;
+}
+
+/* sp/heading */
+.global-nav-en {
+  font-size: 24px;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  transition: opacity 0.3s;
+}
+
+/* sp/caption */
+.global-nav-ja {
+  color: var(--color-text-sub);
+  font-size: 13px;
+  line-height: 1.8;
+  letter-spacing: 0.06em;
+}
+
+@media (hover: hover) {
+  .global-nav-link:hover .global-nav-en {
+    opacity: 0.6;
+  }
+}
+
+.global-nav-button {
+  margin-top: 40px;
+}
+
+/* ==========================================================================
+   Header・Global nav（PC）
+   ナビ4項目とアイコンが横一列に余裕をもって収まる幅から切り替える
+   ========================================================================== */
+@media (min-width: 960px) {
+  :root {
+    --header-height: 80px;
+  }
+
+  .header-inner {
+    max-width: calc(var(--content-width) + 80px);
+    padding-inline: 40px;
+  }
+
+  /* pc/heading */
+  .header-logo {
+    font-size: 32px;
+    line-height: 1.4;
+    letter-spacing: 0.15em;
+  }
+
+  .menu-button {
+    display: none;
+  }
+
+  /*
+    全画面メニューの指定を解除し、ヘッダー内の横並びにする
+    （閉じた状態の指定と同じ強さのセレクタで上書きする）
+  */
+  .global-nav,
+  .js .global-nav,
+  .js .global-nav:not(.is-open) {
+    position: relative;
+    inset: auto;
+    z-index: 2;
+    margin-left: auto;
+    padding: 0;
+    background-color: transparent;
+    overflow: visible;
+    opacity: 1;
+    visibility: visible;
+    transition: none;
+  }
+
+  .global-nav-list,
+  .js .global-nav:not(.is-open) .global-nav-list {
+    display: flex;
+    gap: 40px;
+    transform: none;
+  }
+
+  .global-nav-item + .global-nav-item {
+    border-top: 0;
+  }
+
+  .global-nav-link {
+    display: block;
+    padding-block: 8px;
+  }
+
+  /* pc/nav */
+  .global-nav-en {
+    font-size: 15px;
+    line-height: 1.5;
+    letter-spacing: 0.1em;
+  }
+
+  /* SPメニュー専用の項目は表示しない */
+  .global-nav-ja,
+  .global-nav-button {
+    display: none;
+  }
+
+  /*
+    アイコンの見た目の位置をカンプに合わせる：
+    押しやすさのため枠は40pxのまま、ナビとの間隔48pxと右端をアイコン本体で揃える
+  */
+  .header-instagram {
+    margin-left: 40px;
+    margin-right: -8px;
+  }
+
+  .header-instagram .icon-instagram {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* ==========================================================================
+   Hero
+   ========================================================================== */
+/*
+  背景写真をヘッダーの裏まで広げる：
+  ヘッダーの高さ分だけ上に引き上げ、同じ分の余白を上に取って中身の位置を保つ
+*/
+.hero {
+  position: relative;
+  margin-top: calc(var(--header-height) * -1);
+  padding-top: var(--header-height);
+  overflow: hidden;
+}
+
+/*
+  SPカンプ（375×680）の比率を保ち、写真の位置・サイズは幅に対する%で指定する。
+  これにより320px〜の画面幅でも写真同士の重なり方が崩れない。
+*/
+.hero-inner {
+  position: relative;
+  z-index: 2;
+  aspect-ratio: 375 / 680;
+}
+
+/* 店舗外観（装飾として全面に敷く） */
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero::before {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  /*
+    白の半透明レイヤー。下端は背景の白へなめらかに溶かし、
+    次のセクションとの境目を「線」ではなく「余白」として見せる
+  */
+  background: linear-gradient(
+    to bottom,
+    var(--color-hero-overlay) calc(100% - 200px),
+    rgb(255 255 255 / 0.78) calc(100% - 150px),
+    rgb(255 255 255 / 0.9) calc(100% - 80px),
+    var(--color-bg) 100%
+  );
+  content: "";
+}
+
+.hero-text {
+  position: relative;
+  z-index: 2;
+  padding: 38px var(--padding-inline) 0;
+}
+
+/* sp/catch */
+.hero-catch {
+  font-size: 24px;
+  line-height: 1.6;
+  letter-spacing: 0.08em;
+}
+
+/* sp/body */
+/*
+  字下げはカンプ（375px）で92px。それより狭い画面では幅に合わせて縮め、
+  「シフォンケーキのお店。」が途中で折り返さないようにする
+*/
+.hero-lead {
+  margin-left: min(92px, 24.54vw);
+  font-size: 16px;
+  line-height: 1.9;
+  letter-spacing: 0.04em;
+}
+
+.hero-photo {
+  position: absolute;
+  z-index: 2;
+}
+
+.hero-photo img {
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+/* 位置・サイズ：カンプの px値 ÷ 375（横）・680（縦） */
+.hero-photo--chiffon {
+  top: 32.65%;   /* 222px */
+  left: 40.8%;   /* 153px */
+  width: 53.33%; /* 200px */
+  aspect-ratio: 200 / 160;
+}
+
+.hero-photo--decoration {
+  top: 60.88%;   /* 414px */
+  left: 9.6%;    /* 36px */
+  width: 40%;    /* 150px */
+  aspect-ratio: 1;
+}
+
+/* カンプに合わせ、ケーキが中央に来るよう下寄りでトリミング */
+.hero-photo--decoration img {
+  object-position: 50% 90%;
+}
+
+.hero-photo--sandwich {
+  top: 76.47%;   /* 520px */
+  left: 59.47%;  /* 223px */
+  width: 29.33%; /* 110px */
+  aspect-ratio: 1;
+}
+
+/*
+  スクロールでふわっと表示（js/main.jsが画面内に入った写真へ .is-visible を付ける）
+  - JS有効かつ「視差効果を減らす」設定をしていない場合のみ、最初は隠しておく
+  - 同時に画面へ入った場合は、上の写真から順に少しずつ遅らせる
+*/
+@media (prefers-reduced-motion: no-preference) {
+  .js .hero-photo {
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity 1.2s var(--ease-soft) var(--reveal-delay, 0s),
+      transform 1.4s var(--ease-soft) var(--reveal-delay, 0s);
+  }
+
+  .js .hero-photo.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  .hero-photo--decoration {
+    --reveal-delay: 0.2s;
+  }
+
+  .hero-photo--sandwich {
+    --reveal-delay: 0.4s;
+  }
+}
+
+/*
+  Hero（PC）
+  - キャッチコピーを1行にしても写真と重ならない幅から、横長のレイアウトに切り替える
+  - PCカンプのコンテンツ部分（1080×800）の比率を保ち、位置・サイズは%で指定する
+    （画面幅が変わっても、写真と文字の重なり方が崩れない）
+*/
+@media (min-width: 768px) {
+  .hero-bg {
+    /* 旗と建物が両方入るよう、写真の中ほどを切り出す */
+    object-position: 50% 42%;
+  }
+
+  .hero-inner {
+    container-type: inline-size;
+    width: min(var(--content-width), 100% - var(--padding-inline) * 2);
+    margin-inline: auto;
+    aspect-ratio: 1080 / 800;
+  }
+
+  /* 文字は写真より手前に置く */
+  .hero-text {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    padding: 0;
+  }
+
+  /* PCでは1行で表示する */
+  .hero-catch br,
+  .hero-lead br {
+    display: none;
+  }
+
+  .hero-catch,
+  .hero-lead {
+    position: absolute;
+    white-space: nowrap;
+  }
+
+  /*
+    pc/catch
+    幅1080pxで32px。狭い画面では写真と重ならないよう幅に合わせて縮める（最小はsp/catchの24px）
+  */
+  .hero-catch {
+    top: 40.5%;    /* 324px */
+    left: 0.28%;   /* 3px */
+    font-size: clamp(24px, 2.963cqw, 32px);
+    letter-spacing: 0.1em;
+  }
+
+  /*
+    pc/body
+    右端の位置で揃え、狭い画面でも右の写真に重ならないようにする
+  */
+  .hero-lead {
+    top: 50%;      /* 400px */
+    right: 46.85%; /* 右端 574px */
+    margin-left: 0;
+    line-height: 2;
+    letter-spacing: 0.05em;
+  }
+
+  .hero-photo img {
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.08);
+  }
+
+  /* 位置・サイズ：カンプの px値 ÷ 1080（横）・800（縦） */
+  .hero-photo--chiffon {
+    top: 26.25%;   /* 210px */
+    left: 59.63%;  /* 644px */
+    z-index: 3;    /* デコレーションケーキの写真より手前 */
+    width: 40.37%; /* 436px */
+    aspect-ratio: 436 / 328;
+  }
+
+  .hero-photo--decoration {
+    top: 58.75%;   /* 470px */
+    left: 42.59%;  /* 460px */
+    width: 23.33%; /* 252px */
+  }
+
+  .hero-photo--sandwich {
+    top: 12.5%;    /* 100px */
+    left: 34.07%;  /* 368px */
+    width: 14.81%; /* 160px */
+  }
+}
+
+/* PCヘッダーに合わせ、左右の余白を広げる */
+@media (min-width: 960px) {
+  .hero-inner {
+    width: min(var(--content-width), 100% - 80px);
+  }
+}
+
+/* ==========================================================================
+   About
+   ========================================================================== */
+.about {
+  padding-top: var(--section-space);
+}
+
+/* 店舗内観（全幅・375×400の比率） */
+.about-image {
+  width: 100%;
+  aspect-ratio: 375 / 400;
+  object-fit: cover;
+}
+
+/*
+  枠線のエリア：縦書きの紹介文と、右下の見出し（ロゴ＋ABOUT）を同じグリッドセルに重ねる。
+  container-typeで、縦書きの行間を枠の幅に応じて縮められるようにする（320px対策）。
+  ※ 縦書きの要素ではcqiが縦方向を指すため、横幅基準のcqwを使う。
+*/
+.about-body {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 525px;
+  margin: 40px 26px 0;
+  /*
+    左右は均等。行送り50pxの中で文字は中央に置かれるため、
+    見た目の余白（枠〜文字）は 10px + (50px - 16px) / 2 ≒ 27px になる
+  */
+  padding: 35px 10px 32px;
+  border: 1px solid var(--color-border);
+}
+
+.about-heading,
+.about-text {
+  grid-area: 1 / 1;
+}
+
+.about-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  align-self: end;
+  justify-self: end;
+  margin-right: 12px; /* 枠からの余白22px */
+}
+
+.about-logo {
+  width: 77px;
+}
+
+/* sp/heading */
+.about-title {
+  font-size: 24px;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+}
+
+/*
+  縦書きの紹介文（SP専用スタイルがないため、カンプから算出）
+  - 文字送り20px：16px + 字間0.25em
+  - 行送り50px（6行で300px＝375px時の枠の内幅）：狭い画面では枠の幅に合わせて縮める
+  - 書き出しの位置は意図的に2段階でずらしている（.about-line--indent）
+*/
+.about-text {
+  justify-self: center;
+  writing-mode: vertical-rl;
+  font-size: 16px;
+  line-height: min(50px, 16.66cqw);
+  letter-spacing: 0.25em;
+}
+
+.about-line {
+  display: block;
+}
+
+/* 字下げした行（縦書きでは「上」から下げる） */
+.about-line--indent {
+  padding-inline-start: 2.4em;
+}
+
+/* 強調する語句（vertical-strong相当） */
+.about-text strong {
+  font-weight: 600;
+}
+
+/*
+  About（PC）
+  - 写真（左）と紹介文の枠（右）を、カンプの幅の比率 596：436 で横並びにする
+  - 枠が狭くなったら、縦書きの行送りを枠の幅に合わせて縮める（文字の見切れ防止）
+*/
+@media (min-width: 768px) {
+  .about {
+    display: grid;
+    grid-template-columns: minmax(0, 596fr) minmax(0, 436fr);
+    column-gap: 48px;
+    width: min(var(--content-width), 100% - var(--padding-inline) * 2);
+    margin-inline: auto;
+    padding-top: 120px;
+  }
+
+  /*
+    枠の高さに合わせて伸ばし、はみ出す部分は切り取る（変形させない）
+    contain: size で写真本来の縦横比が行の高さを押し広げないようにする
+  */
+  .about-image {
+    contain: size;
+    height: 100%;
+    aspect-ratio: auto;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.08);
+  }
+
+  /*
+    行送り64px（6行で384px）の中で文字は中央に置かれるため、
+    見た目の余白（枠線〜文字）は 枠線1px + 25px + (64px - 20px) / 2 ＝ 48px になる
+  */
+  .about-body {
+    min-height: 680px;
+    margin: 0;
+    padding: 48px 25px 40px;
+  }
+
+  .about-heading {
+    gap: 8px;
+    margin: 0 14px 10px 0;
+  }
+
+  .about-logo {
+    width: 91px;
+  }
+
+  /* pc/heading */
+  .about-title {
+    font-size: 32px;
+    letter-spacing: 0.15em;
+  }
+
+  /* pc/vertical（文字送りはカンプに合わせて26px：20px + 字間0.3em） */
+  .about-text {
+    font-size: 20px;
+    line-height: min(64px, 16.66cqw);
+    letter-spacing: 0.3em;
+  }
+}
+
+/* PCヘッダーに合わせ、左右の余白を広げる */
+@media (min-width: 960px) {
+  .about {
+    width: min(var(--content-width), 100% - 80px);
+  }
+}
+
+/* ==========================================================================
+   Gallery
+   ========================================================================== */
+.gallery {
+  padding-top: var(--section-space);
+}
+
+.gallery-inner {
+  max-width: calc(var(--content-width) + var(--padding-inline) * 2);
+  margin-inline: auto;
+  padding-inline: var(--padding-inline);
+}
+
+/* sp/heading（カンプでは32px相当だが、他セクションの見出しに揃える） */
+.gallery-title {
+  font-size: 24px;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+}
+
+.gallery-lead {
+  margin-top: 16px;
+}
+
+/*
+  横スワイプのカード（1024px未満）
+  - 画面の端まで広げ（左右の余白ぶん外へ）、カードは余白20pxの位置から並べる
+  - scroll-snapで、スワイプを離すとカードの左端がぴたっと揃う
+  - 上下の余白は、カードの影が切れないようにするためのもの
+  - スクロールバーは隠す（次のカードが少し見えることで、続きがあると伝える）
+*/
+.gallery-list {
+  display: flex;
+  gap: 16px;
+  margin: 28px calc(var(--padding-inline) * -1) -32px;
+  padding: 4px var(--padding-inline) 32px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--padding-inline);
+  scrollbar-width: none;
+}
+
+.gallery-list::-webkit-scrollbar {
+  display: none;
+}
+
+/* 画面幅の75%（375pxで約280px）。次のカードが右端に少しのぞく */
+.gallery-list > li {
+  flex: 0 0 min(75vw, 320px);
+  scroll-snap-align: start;
+}
+
+/*
+  カード全体をリンクにする（タップできる範囲を広く取る）
+  写真の上に、下側だけ暗くするグラデーションを重ねて白文字を読みやすくする
+  container-typeで、ボタンの文字をカードの幅に合わせて縮められるようにする
+*/
+.gallery-card {
+  container-type: inline-size;
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.08);
+  color: var(--color-on-image);
+}
+
+/* ::beforeにすることで、写真の上・文字の下に重なる（DOM順で文字より先に描画される） */
+.gallery-card::before {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 55%, rgb(0 0 0 / 0.35) 100%);
+  content: "";
+}
+
+.gallery-card-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 写真ごとのトリミング位置（PCカンプに合わせ、写真の下側を切り出す） */
+.gallery-card--chiffon .gallery-card-image,
+.gallery-card--decoration .gallery-card-image {
+  object-position: 50% 100%;
+}
+
+.gallery-card--sweets .gallery-card-image {
+  object-position: 50% 93.5%;
+}
+
+/*
+  z-indexを付けないこと：付けると重なりのグループ（スタッキングコンテキスト）が分かれ、
+  ホバー時のくり抜き表現（mix-blend-mode）が背後の写真に届かなくなる
+*/
+.gallery-card-body {
+  position: absolute;
+  inset: auto 16px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.gallery-card-en {
+  font-size: 13px;
+  line-height: 1.6;
+  letter-spacing: 0.05em;
+}
+
+/*
+  ボタン風の表示（リンク自体はカード全体）
+  写真より目立たないよう小さめにし、文字はカード幅280pxで16px、狭いカードでは最小13pxまで縮める
+*/
+.gallery-card-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px 0 14px;
+  border: 1px solid var(--color-on-image);
+  border-radius: 8px;
+  font-size: clamp(13px, 9.26cqw - 8.2px, 16px);
+  line-height: 1;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+
+.gallery-card-button .icon-sweets {
+  width: 18px;
+  height: 18px;
+}
+
+/*
+  ホバー：ボタンが透け感のある白になり、文字の形に写真が透ける（ノックアウト文字）
+  - mix-blend-mode: screen では、黒は「透明」、白は「白」として重なる
+  - 文字・アイコンを黒にすると、その部分だけ背後の写真がそのまま見える
+*/
+@media (hover: hover) {
+  .gallery-card:hover .gallery-card-button {
+    background-color: rgb(255 255 255 / 0.8);
+    color: #000000;
+    mix-blend-mode: screen;
+  }
+}
+
+/*
+  Gallery（PC）
+  - 見出し・説明文はHero・Aboutと同じ768pxから切り替える
+  - カードは、ボタンの文字（最長「デコレーションケーキ」）が1行に収まる1024pxから3枚横並びにする
+*/
+@media (min-width: 768px) {
+  .gallery {
+    padding-top: 120px;
+  }
+
+  /* pc/heading */
+  .gallery-title {
+    font-size: 32px;
+    letter-spacing: 0.15em;
+  }
+
+  /* pc/body */
+  .gallery-lead {
+    margin-top: 24px;
+    line-height: 2;
+    letter-spacing: 0.05em;
+  }
+}
+
+/* PCヘッダーに合わせ、左右の余白を広げる */
+@media (min-width: 960px) {
+  .gallery-inner {
+    max-width: calc(var(--content-width) + 80px);
+    padding-inline: 40px;
+  }
+}
+
+@media (min-width: 1024px) {
+  /* 横スワイプの指定を解除し、3枚を並べる */
+  .gallery-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 48px;
+    margin: 64px 0 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .gallery-card::before {
+    background: linear-gradient(to bottom, transparent 55%, rgb(0 0 0 / 0.4) 100%);
+  }
+
+  .gallery-card-body {
+    inset: auto 20px 20px;
+    gap: 12px;
+  }
+
+  /* pc/card-sub */
+  .gallery-card-en {
+    font-size: 15px;
+  }
+
+  /* pc/card-title：カード幅328pxで20px、狭いカードでは最小16pxまで縮める */
+  .gallery-card-button {
+    gap: 10px;
+    min-height: 50px;
+    padding: 0 17px 0 20px;
+    font-size: clamp(16px, 9.26cqw - 10.3px, 20px);
+  }
+
+  .gallery-card-button .icon-sweets {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* ==========================================================================
+   Shop Info
+   ========================================================================== */
+.shop-info {
+  padding-top: var(--section-space);
+}
+
+.shop-info-inner {
+  max-width: calc(var(--content-width) + var(--padding-inline) * 2);
+  margin-inline: auto;
+  padding-inline: var(--padding-inline);
+}
+
+/* sp/heading */
+.shop-info-title {
+  font-size: 24px;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+}
+
+.shop-info-list {
+  margin-top: 32px;
+}
+
+.shop-info-item {
+  padding-bottom: 24px;
+}
+
+.shop-info-item + .shop-info-item {
+  padding-top: 28px;
+  border-top: 1px solid var(--color-border);
+}
+
+/* sp/caption */
+.shop-info-label {
+  color: var(--color-text-sub);
+  font-size: 13px;
+  line-height: 1.8;
+  letter-spacing: 0.06em;
+}
+
+/* 狭い画面で折り返すとき、言葉の途中で切れないよう、HTMLの<wbr>の位置で改行する */
+.shop-info-label + dd {
+  margin-top: 8px;
+  word-break: keep-all;
+}
+
+.shop-info-button {
+  margin-top: 8px;
+}
+
+/* 地図（埋め込みコード確定までは、カンプと同じグレーの枠を表示） */
+.shop-info-map {
+  aspect-ratio: 335 / 240;
+  margin-top: 32px;
+  overflow: hidden;
+  border-radius: 12px;
+  background-color: var(--color-border);
+}
+
+.shop-info-map iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/*
+  Shop Info（PC）
+  - 店舗情報（左）と地図（右）を横並びにする。地図は情報の上端に揃える
+  - 4行目（1fr）は、地図が情報より高くなったときの余り分を受け止める行
+    （地図の高さでボタンの位置が下にずれないようにする）
+*/
+@media (min-width: 768px) {
+  .shop-info {
+    padding-top: 120px;
+  }
+
+  .shop-info-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 552fr) minmax(0, 528fr);
+    grid-template-rows: auto auto auto 1fr;
+  }
+
+  /* pc/heading */
+  .shop-info-title {
+    grid-column: 1 / -1;
+    font-size: 32px;
+    letter-spacing: 0.15em;
+  }
+
+  /* 区切り線の長さはカンプの436px。狭い画面では地図との間を40px空ける */
+  .shop-info-list {
+    width: min(436px, 100% - 40px);
+    margin-top: 64px;
+  }
+
+  .shop-info-item {
+    padding-bottom: 27px;
+  }
+
+  .shop-info-item + .shop-info-item {
+    padding-top: 27px;
+  }
+
+  .shop-info-item:last-child {
+    padding-bottom: 0;
+  }
+
+  /* pc/caption（カンプに合わせ、PCでは基本の文字色） */
+  .shop-info-label {
+    color: var(--color-text);
+    font-size: 14px;
+    letter-spacing: 0.08em;
+  }
+
+  /* pc/body */
+  .shop-info-label + dd {
+    line-height: 2;
+    letter-spacing: 0.05em;
+  }
+
+  /* pc/card-title。幅は文字に合わせる */
+  .shop-info-button {
+    justify-self: start;
+    width: auto;
+    min-height: 0;
+    margin-top: 36px;
+    padding: 14px 32px;
+    font-size: 20px;
+    line-height: 1;
+    letter-spacing: 0.08em;
+  }
+
+  .shop-info-map {
+    grid-column: 2;
+    grid-row: 2 / -1;
+    align-self: start;
+    aspect-ratio: 528 / 400;
+    margin-top: 64px;
+  }
+}
+
+/* PCヘッダーに合わせ、左右の余白を広げる */
+@media (min-width: 960px) {
+  .shop-info-inner {
+    max-width: calc(var(--content-width) + 80px);
+    padding-inline: 40px;
+  }
+}
+
+/* ==========================================================================
+   Instagram
+   ========================================================================== */
+.instagram {
+  padding-top: var(--section-space);
+}
+
+.instagram-inner {
+  max-width: calc(var(--content-width) + var(--padding-inline) * 2);
+  margin-inline: auto;
+  padding-inline: var(--padding-inline);
+}
+
+/* sp/heading */
+.instagram-title {
+  font-size: 24px;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-align: center;
+}
+
+/* 文章のかたまりは中央、行頭は左揃え */
+.instagram-lead {
+  width: fit-content;
+  margin: 16px auto 0;
+}
+
+.instagram-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+  margin-top: 60px;
+}
+
+/* SPは最新2件のみ表示（3件目はPCで表示する） */
+.instagram-item:nth-child(n + 3) {
+  display: none;
+}
+
+.instagram-link {
+  display: block;
+  text-align: center;
+}
+
+/* 円形の輪郭線。線と写真の間に4pxの白い隙間をあける */
+.instagram-frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  padding: 4px;
+  border: 1px solid var(--color-instagram-ring);
+  border-radius: 50%;
+}
+
+.instagram-image {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* 新しい投稿の目印。円の右上の線に重ねる（日付の位置がずれないように） */
+.instagram-new {
+  position: absolute;
+  top: 5%;
+  right: 5%;
+  padding: 5px 9px;
+  border: 1px solid var(--color-instagram-ring);
+  border-radius: 999px;
+  background-color: var(--color-bg);
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+}
+
+.instagram-new[hidden] {
+  display: none;
+}
+
+.instagram-date {
+  display: block;
+  margin-top: 16px;
+  font-size: 16px;
+  line-height: 1.9;
+  letter-spacing: 0;
+}
+
+@media (hover: hover) {
+  .instagram-image {
+    transition: opacity 0.3s;
+  }
+
+  .instagram-link:hover .instagram-image {
+    opacity: 0.7;
+  }
+}
+
+/*
+  Instagram（PC）
+  投稿データ・HTMLはSPと共通（js/instagram.jsが3件生成し、SPでは3件目をCSSで隠している）
+*/
+@media (min-width: 768px) {
+  .instagram {
+    padding-top: 120px;
+  }
+
+  /* pc/heading */
+  .instagram-title {
+    font-size: 32px;
+    letter-spacing: 0.15em;
+  }
+
+  /* pc/body */
+  .instagram-lead {
+    line-height: 2;
+    letter-spacing: 0.05em;
+  }
+
+  /* 直径256pxの円を3つ中央に並べる。狭い画面では円を縮める */
+  .instagram-list {
+    grid-template-columns: repeat(3, minmax(0, 256px));
+    justify-content: center;
+    gap: 60px;
+  }
+
+  .instagram-item:nth-child(n + 3) {
+    display: block;
+  }
+
+  .instagram-frame {
+    padding: 7px;
+  }
+
+  .instagram-new {
+    padding: 7px 13px;
+    font-size: 14px;
+  }
+
+  /* pc/body */
+  .instagram-date {
+    line-height: 2;
+    letter-spacing: 0.05em;
+  }
+}
+
+/* PCヘッダーに合わせ、左右の余白を広げる */
+@media (min-width: 960px) {
+  .instagram-inner {
+    max-width: calc(var(--content-width) + 80px);
+    padding-inline: 40px;
+  }
+}
+
+/* ==========================================================================
+   Footer
+   ========================================================================== */
+.footer {
+  margin-top: var(--section-space);
+}
+
+.footer-inner {
+  max-width: calc(var(--content-width) + var(--padding-inline) * 2);
+  margin-inline: auto;
+  padding: 0 var(--padding-inline) 32px;
+}
+
+/* 区切り線の下に、サイト名とInstagramアイコンを左右に配置 */
+.footer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 21px;
+  border-top: 1px solid var(--color-border);
+}
+
+/* sp/heading相当 */
+.footer-logo {
+  font-size: 24px;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+}
+
+/* タップしやすいよう40px四方にし、アイコンの右端を余白20pxの位置に揃える */
+.footer-instagram {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-right: -8px;
+}
+
+.footer-instagram .icon-instagram {
+  width: 24px;
+  height: 24px;
+}
+
+@media (hover: hover) {
+  .footer-logo a,
+  .footer-instagram {
+    transition: opacity 0.3s;
+  }
+
+  .footer-logo a:hover,
+  .footer-instagram:hover {
+    opacity: 0.6;
+  }
+}
+
+/* sp/caption（PC・SPとも左寄せ） */
+.footer-copyright {
+  margin-top: 22px;
+  color: var(--color-text-sub);
+  font-size: 13px;
+  line-height: 1.8;
+  letter-spacing: 0.06em;
+}
+
+.footer-copyright small {
+  font-size: inherit;
+}
+
+/* Footer（PC） */
+@media (min-width: 768px) {
+  .footer {
+    margin-top: 120px;
+  }
+
+  .footer-inner {
+    padding-bottom: 40px;
+  }
+
+  .footer-top {
+    padding-top: 40px;
+  }
+
+  /* pc/heading */
+  .footer-logo {
+    font-size: 32px;
+    letter-spacing: 0.15em;
+  }
+
+  /* pc/caption（カンプに合わせ、PCでは基本の文字色） */
+  .footer-copyright {
+    margin-top: 40px;
+    color: var(--color-text);
+    font-size: 14px;
+    letter-spacing: 0.08em;
+  }
+}
+
+/* PCヘッダーに合わせ、左右の余白を広げる */
+@media (min-width: 960px) {
+  .footer-inner {
+    max-width: calc(var(--content-width) + 80px);
+    padding-inline: 40px;
+  }
+}
+
+/*
+  お菓子の3ページ用：すぐ上が短いボタンの並びなので、footerとの間隔を詰める
+  （セクション用の間隔のままだと、ボタンの上より下だけが大きく空いて見えるため）
+*/
+.footer--compact {
+  margin-top: 56px;
+}
+
+@media (min-width: 768px) {
+  .footer--compact {
+    margin-top: 64px;
+  }
+}
+
+/* ==========================================================================
+   Category（chiffon.html・decoration.html・sweets.html 共通）
+   ページの見出し・説明文
+   ========================================================================== */
+/* ページのいちばん上なので、セクション間の余白（SP80px・PC120px）より詰める */
+.category {
+  padding-top: 40px;
+}
+
+.category-inner {
+  max-width: calc(var(--content-width) + var(--padding-inline) * 2);
+  margin-inline: auto;
+  padding-inline: var(--padding-inline);
+}
+
+/* sp/caption相当（英語のカテゴリ名。表記はトップのGalleryカードと同じ） */
+.category-label {
+  font-size: 13px;
+  line-height: 1.8;
+  letter-spacing: 0.08em;
+}
+
+/*
+  sp/heading。右にお菓子のアイコンを添える
+  最長の「デコレーションケーキ」とアイコンが1行に収まるよう、画面幅350px未満で文字を縮める
+*/
+.category-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: clamp(20px, calc((100vw - 78px) / 11.3), 24px);
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+}
+
+.category-title .icon-sweets {
+  width: 26px;
+  height: 26px;
+}
+
+/*
+  sp/body（本文の基本スタイルを継承）
+  言葉の途中で折り返さないよう、HTMLの<wbr>の位置でだけ改行する
+  （それでも収まらない極端に狭い画面では、bodyのoverflow-wrapで折り返す）
+*/
+.category-lead {
+  margin-top: 16px;
+  word-break: keep-all;
+}
+
+/* Category（PC） */
+@media (min-width: 768px) {
+  .category {
+    padding-top: 80px;
+  }
+
+  /* pc/nav */
+  .category-label {
+    font-size: 15px;
+    line-height: 1.5;
+    letter-spacing: 0.1em;
+  }
+
+  /* pc/heading */
+  .category-title {
+    gap: 12px;
+    font-size: 32px;
+    letter-spacing: 0.15em;
+  }
+
+  .category-title .icon-sweets {
+    width: 34px;
+    height: 34px;
+  }
+
+  /* pc/body */
+  .category-lead {
+    line-height: 2;
+    letter-spacing: 0.05em;
+  }
+}
+
+/* PCヘッダーに合わせ、左右の余白を広げる */
+@media (min-width: 960px) {
+  .category-inner {
+    max-width: calc(var(--content-width) + 80px);
+    padding-inline: 40px;
+  }
+}
+
+/* ==========================================================================
+   Other sweets（ほかのお菓子も見る：ほかの2ページへのリンク）
+   ========================================================================== */
+/* 区切り線（PC）をコンテンツ幅に収めるため、左右の余白は外側の要素で取る */
+.other-sweets {
+  padding: var(--section-space) var(--padding-inline) 0;
+}
+
+.other-sweets-inner {
+  max-width: var(--content-width);
+  margin-inline: auto;
+}
+
+/* card-title相当 */
+.other-sweets-title {
+  font-size: 20px;
+  line-height: 1.6;
+  letter-spacing: 0.08em;
+}
+
+.other-sweets-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+/*
+  共通の.buttonを使い、カンプに合わせて高さと文字を調整する
+  card-title（20px）。幅の狭い画面では1行に収まるよう、
+  最長の「デコレーションケーキ」に合わせて画面幅328px未満で文字を縮める（最小16px）
+*/
+.other-sweets-link {
+  gap: 14px;
+  min-height: 48px;
+  padding: 8px 12px;
+  font-size: clamp(16px, calc(9.26vw - 10px), 20px);
+  white-space: nowrap;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+}
+
+/*
+  Other sweets（PC）
+  - 768px〜：区切り線の下に見出し、ボタン2つを横並び
+  - 960px〜：見出しとボタンを1行に並べる（見出し＋ボタン2つが収まる幅から）
+*/
+@media (min-width: 768px) {
+  .other-sweets {
+    padding-top: 120px;
+  }
+
+  .other-sweets-inner {
+    padding-top: 32px;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .other-sweets-list {
+    grid-template-columns: repeat(2, auto);
+    justify-content: start;
+    gap: 16px 24px;
+  }
+
+  /* 「Galleryへもどる」は、右のボタンの真下に同じ幅で置く */
+  .other-sweets-back {
+    grid-column: 2;
+  }
+
+  .other-sweets-link {
+    padding-inline: 32px;
+  }
+}
+
+@media (min-width: 960px) {
+  /* PCヘッダーに合わせ、左右の余白を広げる */
+  .other-sweets {
+    padding-inline: 40px;
+  }
+
+  .other-sweets-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px 40px;
+  }
+
+  /* 上の段のボタン（高さ48px）と、文字の高さを揃える */
+  .other-sweets-title {
+    line-height: 48px;
+  }
+
+  .other-sweets-list {
+    margin-top: 0;
+  }
+}
+
+/* ==========================================================================
+   Item list（商品一覧）
+   - SP：大きい写真1枚＋小さい写真4枚（2列・右の列を下にずらす）のくり返し
+   - PC：3列。真ん中の列を下にずらす。最後の段は、1枚なら中央、2枚なら横長にして幅いっぱい
+   ========================================================================== */
+.item-list {
+  --item-shift: 32px;
+  --item-ratio: 1;
+
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 16px;
+  margin-top: 64px;
+  padding-bottom: var(--item-shift);
+}
+
+.item-list > li {
+  container-type: inline-size;
+  position: relative;
+}
+
+/*
+  SPの並べ方。枚数が変わっても最後の段が1枚だけ余らないよう、端数で並べ方を変える
+  - 最後の組が2枚のとき：大きくせず、小さい2枚で並べる（:not(:nth-last-child(2))）
+  - 最後の組が4枚のとき：最後の1枚を大きくする（:nth-child(5n + 4):last-child）
+  ※ :where()で詳細度を下げ、PCの指定（.item-list > li）でまとめて解除できるようにしている
+*/
+/* 大きい写真。すぐ上の、下にずらした写真と重ならないよう間隔を足す */
+.item-list > :where(:nth-child(5n + 1):not(:nth-last-child(2)), :nth-child(5n + 4):last-child) {
+  grid-column: 1 / -1;
+  margin-top: var(--item-shift);
+}
+
+.item-list > :where(:first-child) {
+  margin-top: 0;
+}
+
+/* 右の列を下にずらす */
+.item-list > :where(:nth-child(5n + 3), :nth-child(5n), :nth-child(5n + 2):last-child) {
+  top: var(--item-shift);
+}
+
+/* 大きい写真で終わるときは、ずらし用の下の余白がいらないので打ち消す */
+.item-list > :where(:nth-child(5n + 1), :nth-child(5n + 4)):where(:last-child) {
+  margin-bottom: calc(var(--item-shift) * -1);
+}
+
+/* 横幅が広めのときは、大きい写真が縦に長くなりすぎないよう横長にする */
+@media (min-width: 480px) {
+  .item-list > :where(:nth-child(5n + 1):not(:nth-last-child(2)), :nth-child(5n + 4):last-child) {
+    --item-ratio: 1.5;
+  }
+}
+
+.item-card {
+  --mark-size: 27px;
+  --mark-offset: 8px;
+
+  position: relative;
+  display: block;
+}
+
+/*
+  写真の右下の「＋」：押すと詳細が開くことを示す目印
+  写真の高さ（カードの幅 100cqw ÷ 縦横比）から、下端からの位置を決める
+  モーダルの前後ボタンと同じ、細い線の丸にする
+  大きさは奇数にする（偶数だと1pxの線が中央からずれ、歪んで見えるため）
+*/
+.item-card::after {
+  position: absolute;
+  top: calc(100cqw / var(--item-ratio) - var(--mark-size) - var(--mark-offset));
+  right: var(--mark-offset);
+  width: var(--mark-size);
+  height: var(--mark-size);
+  border: 1px solid var(--color-on-image);
+  border-radius: 50%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11'%3E%3Cpath d='M5.5 0V11M0 5.5H11' stroke='%23fff'/%3E%3C/svg%3E") center / 11px 11px no-repeat,
+    rgb(0 0 0 / 0.25);
+  content: "";
+  transition: transform 0.3s var(--ease-soft);
+}
+
+.item-image {
+  width: 100%;
+  aspect-ratio: var(--item-ratio);
+  border-radius: 12px;
+  object-fit: cover;
+  transition: opacity 0.3s;
+}
+
+@media (hover: hover) {
+  .item-card:hover .item-image {
+    opacity: 0.8;
+  }
+
+  .item-card:hover::after {
+    transform: scale(1.15);
+  }
+}
+
+.item-caption {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 12px;
+}
+
+/* 名前・説明は、言葉の途中で折り返さないよう<wbr>の位置で改行する */
+.item-name,
+.item-modal-name,
+.item-modal-description {
+  word-break: keep-all;
+}
+
+/* sp/item-name（13px）。13文字の名前まで1行に収まるよう、狭い画面では縮める */
+.item-name {
+  font-size: clamp(11px, 7.6cqw, 13px);
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+/* sp/tag。1文字（春など）でも2文字と同じ形になるよう、最小の幅を2文字分にする */
+.item-tag {
+  --tag-padding: 9px;
+
+  flex-shrink: 0;
+  min-width: calc(2.08em + var(--tag-padding) * 2 + 2px);
+  padding: 4px var(--tag-padding);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  color: var(--color-text-sub);
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+/* SPの一覧は写真と名前だけにする（タグは、写真を押すと開くモーダルに出る） */
+.item-caption .item-tag {
+  display: none;
+}
+
+/*
+  写真だけの一覧（decoration.html）：ほとんど同じ名前が並ぶため、見た目だけ隠す
+  （読み上げとモーダルで使うので、display:noneにはしない）
+*/
+.item-list--photo-only .item-caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Item list（PC）：3列。名前の右にタグを置く */
+@media (min-width: 768px) {
+  .item-list {
+    --item-shift: 64px;
+
+    /* 最後の段だけ2枚で並べられるよう6分割にし、ふだんは2つ分ずつ使って3列にする */
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 48px 24px;
+    margin-top: 96px;
+  }
+
+  /* SPの大小の並べ方を解除する */
+  .item-list > li {
+    --item-ratio: 1;
+
+    top: 0;
+    grid-column: span 2;
+    margin-block: 0;
+  }
+
+  .item-list > :nth-child(3n + 2) {
+    top: var(--item-shift);
+  }
+
+  /* 最後の段が1枚：ずらしている真ん中の列に置く */
+  .item-list > li:nth-child(3n + 1):last-child {
+    top: var(--item-shift);
+    grid-column: 3 / span 2;
+  }
+
+  /* 最後の段が2枚：半分ずつの横長にする。ずらさないので、その分の下の余白は打ち消す */
+  .item-list > li:nth-child(3n + 1):nth-last-child(2),
+  .item-list > li:nth-child(3n + 2):last-child {
+    --item-ratio: 1.5;
+
+    top: 0;
+    grid-column: span 3;
+    margin-bottom: calc(var(--item-shift) * -1);
+  }
+
+  /* すぐ上の段の、下にずらした写真と重ならないよう間隔を足す */
+  .item-list > li:nth-child(3n + 1):nth-last-child(2):not(:first-child),
+  .item-list > li:nth-child(3n + 2):last-child:not(:nth-child(2)) {
+    margin-top: var(--item-shift);
+  }
+
+  .item-card {
+    --mark-size: 33px;
+    --mark-offset: 12px;
+  }
+
+  .item-caption {
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  /* pc/card-sub */
+  .item-name {
+    font-size: 15px;
+    line-height: 1.6;
+    letter-spacing: 0.05em;
+  }
+
+  .item-caption .item-tag {
+    --tag-padding: 11px;
+
+    display: block;
+    padding-block: 7px;
+    font-size: 14px;
+  }
+}
+
+@media (min-width: 768px) {
+  .item-list--photo-only {
+    row-gap: 24px;
+  }
+}
+
+@media (min-width: 960px) {
+  .item-list {
+    column-gap: 38px;
+  }
+
+  .item-list--photo-only {
+    row-gap: 38px;
+  }
+}
+
+/* ==========================================================================
+   Item modal（写真を押すと開く詳細）
+   dialog自体を画面全体に広げ、黒い背景とスクロールの枠を兼ねる
+   ========================================================================== */
+.item-modal {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 16px var(--padding-inline);
+  border: 0;
+  background-color: rgb(0 0 0 / 0.8);
+  color: var(--color-text);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.item-modal[open] {
+  display: grid;
+}
+
+.item-modal::backdrop {
+  background: none;
+}
+
+/* margin:autoで中央寄せ（画面より高いときは上から表示され、スクロールできる） */
+.item-modal-inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  max-width: 400px;
+  margin: auto;
+}
+
+.item-modal-close,
+.item-modal-arrow {
+  display: grid;
+  place-items: center;
+  color: var(--color-on-image);
+}
+
+.item-modal-close svg,
+.item-modal-arrow svg {
+  fill: none;
+  stroke: currentColor;
+}
+
+.item-modal :focus-visible {
+  outline-color: currentColor;
+}
+
+/* 押しやすいよう44px四方。アイコンの右端をカードの角に近づける */
+.item-modal-close {
+  grid-column: 1 / -1;
+  justify-self: end;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+}
+
+.item-modal-close svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.2;
+}
+
+.item-modal-card {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  border-radius: 12px;
+  background-color: var(--color-bg);
+}
+
+.item-modal-photo {
+  display: block;
+}
+
+.item-modal-image {
+  width: 100%;
+  aspect-ratio: 335 / 260;
+  object-fit: cover;
+}
+
+/* container-type：名前の文字の大きさを、この枠の幅に合わせるため */
+.item-modal-body {
+  container-type: inline-size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 20px 24px 24px;
+}
+
+/* SP：名前と同じ行の右端に置く（タグのないお菓子で、名前の上が空かないように） */
+.item-modal-tag {
+  position: absolute;
+  top: 26px;
+  right: 24px;
+}
+
+/*
+  名前：明朝の太字に下線を付け、説明とはっきり分ける
+  文字の大きさは「枠の幅 ÷ 一番長い名前の文字数」。--name-lengthはjs/item-modal.jsが入れる
+*/
+.item-modal-name {
+  --name-size: calc(98cqw / (var(--name-length, 14) * 1.06));
+
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--color-name-line);
+  font-size: clamp(14px, var(--name-size), 22px);
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.06em;
+}
+
+/* タグを出すページでは、右端のタグと重ならないよう、その幅を引いて計算する */
+.item-modal-tag:not([hidden]) ~ .item-modal-name {
+  --name-size: calc((98cqw - 52px) / (var(--name-length, 14) * 1.06));
+}
+
+/* 説明：名前と同じ明朝の細字。太さ・大きさ・間隔で名前と見分ける */
+.item-modal-description {
+  margin-block: 22px 20px;
+  font-size: 13px;
+  line-height: 1.8;
+  letter-spacing: 0.04em;
+}
+
+/* 折り返したとき、最後の行だけ極端に短くならないよう長さを揃える */
+.item-line {
+  display: block;
+  text-wrap: balance;
+}
+
+/* 箇条書き：小さな点を付け、折り返しても文字の頭を揃える */
+.item-line--dot {
+  position: relative;
+  padding-left: 14px;
+}
+
+.item-line--dot::before {
+  position: absolute;
+  top: calc(0.9em - 2px);
+  left: 2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: var(--color-instagram-ring);
+  content: "";
+}
+
+/* 小さなカードの中で重く見えないよう、ほかのボタンより細くする */
+.item-modal-button {
+  position: relative;
+  min-height: 40px;
+  padding-block: 6px;
+  font-size: 14px;
+}
+
+/* 見た目は細いまま、押せる範囲だけ上下に4pxずつ広げる（合計48px） */
+.item-modal-button::after {
+  position: absolute;
+  inset: -5px 0;
+  content: "";
+}
+
+.item-modal-arrow {
+  width: 48px;
+  height: 48px;
+  margin: 12px 24px 0;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+.item-modal-arrow--next {
+  justify-self: end;
+}
+
+.item-modal-arrow svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 2;
+}
+
+@media (hover: hover) {
+  .item-modal-close,
+  .item-modal-arrow {
+    transition: opacity 0.3s;
+  }
+
+  .item-modal-close:hover,
+  .item-modal-arrow:hover {
+    opacity: 0.6;
+  }
+}
+
+/*
+  Item modal（PC）：説明を左、写真を右に並べ、前後のボタンをカードの両側に置く
+  説明とボタンが無理なく収まる960pxから切り替える
+*/
+@media (min-width: 960px) {
+  .item-modal {
+    padding-inline: 40px;
+  }
+
+  .item-modal-inner {
+    grid-template-columns: 48px minmax(0, 1fr) 48px;
+    column-gap: 24px;
+    align-items: center;
+    /* カード960px ＋ 両側のボタンと間隔 */
+    max-width: 1104px;
+    /* ×ボタンの分だけ下にも余白を取り、カードを画面の中央に置く */
+    padding-bottom: 44px;
+  }
+
+  /* カードの右上の角より少し外側に置く */
+  .item-modal-close {
+    grid-column: 2;
+    margin-right: -37px;
+  }
+
+  .item-modal-close svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .item-modal-card {
+    display: grid;
+    grid-template-columns: minmax(350px, 400fr) minmax(0, 560fr);
+    grid-column: 2;
+    grid-row: 2;
+    /* 基本は560px。画面の幅・高さが足りないときは縮める */
+    min-height: min(560px, 50vw, 100vh - 120px);
+  }
+
+  .item-modal-photo {
+    position: relative;
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  /* 写真の縦横比で行の高さが伸びないよう、枠いっぱいに重ねる */
+  .item-modal-image {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  .item-modal-body {
+    grid-column: 1;
+    grid-row: 1;
+    justify-content: center;
+    padding: 40px clamp(40px, 3.4vw, 48px);
+  }
+
+  .item-modal-tag {
+    position: static;
+    margin-bottom: 20px;
+    --tag-padding: 11px;
+
+    padding-block: 7px;
+    font-size: 14px;
+  }
+
+  .item-modal-tag:not([hidden]) ~ .item-modal-name {
+    --name-size: calc(98cqw / (var(--name-length, 14) * 1.06));
+  }
+
+  .item-modal-name {
+    padding-bottom: 8px;
+    font-size: clamp(14px, var(--name-size), 28px);
+  }
+
+  .item-modal-description {
+    margin-block: 30px 32px;
+    font-size: 15px;
+    line-height: 1.9;
+  }
+
+  /* ボタンの幅は文字に合わせる */
+  .item-modal-button {
+    width: auto;
+    padding-inline: 28px;
+    font-size: 16px;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+
+  .item-modal-arrow {
+    grid-row: 2;
+    margin: 0;
+  }
+
+  .item-modal-arrow--prev {
+    grid-column: 1;
+  }
+
+  .item-modal-arrow--next {
+    grid-column: 3;
+  }
+}
+
+/* ==========================================================================
+   Reveal（スクロールでふわっと表示）
+   - .reveal       … その要素が画面に入ったら表示
+   - .reveal-group … リストが画面に入ったら、中の項目を順番に表示
+   - js/main.js が動いたときだけ（html.is-reveal-ready）隠すので、
+     JSが読み込めなくても内容が見えなくなることはない
+   - 「視差効果を減らす」設定をしている人には動きを付けない
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  .is-reveal-ready .reveal,
+  .is-reveal-ready .reveal-group > * {
+    opacity: 0;
+    transform: translateY(20px);
+    transition:
+      opacity 1.2s var(--ease-soft) var(--reveal-delay, 0s),
+      transform 1.4s var(--ease-soft) var(--reveal-delay, 0s);
+  }
+
+  .is-reveal-ready .reveal.is-visible,
+  .is-reveal-ready .reveal-group.is-visible > * {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* 少し遅れて表示（見出し → 本文のように順番をつける） */
+  .reveal-delay-1 {
+    --reveal-delay: 0.15s;
+  }
+
+  /* リストの項目は左から順番に */
+  .reveal-group > :nth-child(2) {
+    --reveal-delay: 0.15s;
+  }
+
+  .reveal-group > :nth-child(3) {
+    --reveal-delay: 0.3s;
+  }
+
+  /* お菓子の一覧：下にずらした列を、少し遅れて表示する */
+  .item-list > :where(:nth-child(5n + 3), :nth-child(5n)) {
+    --reveal-delay: 0.15s;
+  }
+
+  /* PCは3列なので、左から順番に */
+  @media (min-width: 768px) {
+    .item-list > li {
+      --reveal-delay: 0s;
+    }
+
+    .item-list > li:nth-child(3n + 2) {
+      --reveal-delay: 0.15s;
+    }
+
+    .item-list > li:nth-child(3n) {
+      --reveal-delay: 0.3s;
+    }
+  }
+}
